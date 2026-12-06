@@ -6,7 +6,16 @@ The visual reference informs composition, atmosphere, lighting, and material lan
 
 ## Run locally
 
-The planned runtime uses a minimal Three.js setup with a local development server. The exact start command will be added when the module structure is introduced.
+Install the JavaScript dependencies, then start the Vite development server:
+
+```bash
+npm install
+npm run dev
+```
+
+Create the static production build with `npm run build`; the deployable output is written to `dist/`. Use `npm run preview` to serve that build locally.
+
+The runtime has no production server dependency. Three.js is bundled into the static output and Vite is used only during development and builds.
 
 ## Presentation phases
 
