@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 
-const FLOOR_SIZE = 240;
-const GRID_SPACING = 6;
+// Large enough that the distant approach camera stays over the floor; a multiple of
+// GRID_SPACING so the outermost grid lines sit on the floor's edges.
+export const FLOOR_SIZE = 336;
+export const GRID_SPACING = 6;
 
 function createGrid() {
   const points = [];
@@ -23,7 +25,9 @@ function createGrid() {
     toneMapped: false,
   });
 
-  return new THREE.LineSegments(geometry, material);
+  const grid = new THREE.LineSegments(geometry, material);
+  grid.name = 'FloorGrid';
+  return grid;
 }
 
 export function createFloor() {

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export function createRenderLoop({ renderer, scene, camera, update }) {
+export function createRenderLoop({ render: renderFrame, update }) {
   const clock = new THREE.Clock();
   let animationFrame = null;
   let running = false;
@@ -9,7 +9,7 @@ export function createRenderLoop({ renderer, scene, camera, update }) {
     if (!running) return;
     const deltaSeconds = clock.getDelta();
     update?.(deltaSeconds);
-    renderer.render(scene, camera);
+    renderFrame();
     animationFrame = window.requestAnimationFrame(render);
   }
 

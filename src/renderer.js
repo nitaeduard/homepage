@@ -1,8 +1,6 @@
 import * as THREE from 'three';
 
-const MAX_PIXEL_RATIO = 2;
-
-export function createRenderer(canvas) {
+export function createRenderer(canvas, { maxPixelRatio = 2 } = {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -11,7 +9,7 @@ export function createRenderer(canvas) {
   });
 
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1;
@@ -19,9 +17,11 @@ export function createRenderer(canvas) {
   return renderer;
 }
 
-export function resizeRenderer(renderer, camera, width, height) {
-  const safeHeight = Math.max(height, 1);
-  renderer.setSize(width, safeHeight, false);
-  camera.aspect = width / safeHeight;
+// Width and height must already be clamped to at least 1 (see main.js). The pixel ratio is
+// re-read on every resize so moving between displays keeps the canvas sharp.
+export function resizeRenderer(renderer, camera, width, height, { maxPixelRatio = 2 } = {}) {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
   camera.updateProjectionMatrix();
 }

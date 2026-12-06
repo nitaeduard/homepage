@@ -17,6 +17,17 @@ Create the static production build with `npm run build`; the deployable output i
 
 The runtime has no production server dependency. Three.js is bundled into the static output and Vite is used only during development and builds.
 
+Quality is chosen automatically (`medium` for coarse pointers or four or fewer CPU cores, otherwise `high`). Append `?quality=high`, `?quality=medium`, or `?quality=low` to the URL to force a preset; `low` disables bloom and sparkles and renders at 1× pixel ratio.
+
+## Current state
+
+- **Approach phase:** the central monolith stands dark and distant at the horizon. The floor grid streams toward the camera so the view reads as walking toward it, while the camera holds its framing.
+- **Project world phase:** click, tap, Enter, or Space moves the camera in to frame the monolith. Its cyan, violet, and amber edge lights fade in, and a holographic halo ring with sparkles appears and slowly spins. Escape returns to the approach phase and reverses all of this.
+- **Camera:** a continuous solver frames the monolith per phase from its height and base width and the viewport aspect. It keeps the camera over the floor and damps changes during resize.
+- **Rendering:** MSAA, bloom, and tone mapping on `high` and `medium`. The canvas stays transparent over a CSS sky, mist, and grain backdrop.
+- **Motion preferences:** with `prefers-reduced-motion`, the grid walk and ring spin stay still.
+- **Not built yet:** the four project buildings, skyline and 3D haze, raycast interaction, frame-time-based quality, and the remaining items in [docs/implementation-phases.md](docs/implementation-phases.md).
+
 ## Presentation phases
 
 ### Approach / start
