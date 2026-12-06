@@ -25,7 +25,10 @@ body {
   height: 100svh;
   min-height: 520px;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 35%, #172d61 0, #091329 29%, #040711 72%);
+  /* The amber horizon glow is mirrored in the floor shader's cssSky(); keep them in step. */
+  background:
+    radial-gradient(ellipse 26% 10% at 30% 48%, rgba(255, 146, 72, 0.3), transparent),
+    radial-gradient(ellipse at 50% 35%, #172d61 0, #091329 29%, #040711 72%);
   isolation: isolate;
 }
 
@@ -80,6 +83,17 @@ body {
   height: 100%;
   display: block;
   outline: none;
+  /* Swipes between projects are handled in script, not as page pans. */
+  touch-action: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 #grid-canvas:focus-visible {

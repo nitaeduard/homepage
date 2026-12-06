@@ -1,6 +1,6 @@
 const PHASE_LABELS = {
   start: 'Approach phase: travel toward the horizon building. Activate to enter the project world.',
-  interaction: 'Project world phase is ready. Press Escape to return to the approach phase.',
+  interaction: 'Project world: four projects line the road. Tap a project, swipe, or use the arrow keys to view one; press Escape to return to the approach phase.',
 };
 
 export function createPhaseController({ world, canvas }) {

@@ -17,16 +17,19 @@ Create the static production build with `npm run build`; the deployable output i
 
 The runtime has no production server dependency. Three.js is bundled into the static output and Vite is used only during development and builds.
 
-Quality is chosen automatically (`medium` for coarse pointers or four or fewer CPU cores, otherwise `high`). Append `?quality=high`, `?quality=medium`, or `?quality=low` to the URL to force a preset; `low` disables bloom and sparkles and renders at 1× pixel ratio.
+Quality is chosen automatically (`medium` for coarse pointers or four or fewer CPU cores, otherwise `high`). Append `?quality=high`, `?quality=medium`, or `?quality=low` to the URL to force a preset; `low` disables bloom, sparkles, the floor reflection, and the project buildings' accent lights, thins their motifs, and renders at 1× pixel ratio.
 
 ## Current state
 
 - **Approach phase:** the central monolith stands dark and distant at the horizon. The floor grid streams toward the camera so the view reads as walking toward it, while the camera holds its framing.
-- **Project world phase:** click, tap, Enter, or Space moves the camera in to frame the monolith. Its cyan, violet, and amber edge lights fade in, and a holographic halo ring with sparkles appears and slowly spins. Escape returns to the approach phase and reverses all of this.
+- **Project world phase:** click, tap, Enter, or Space moves the camera in to frame the monolith. Its cyan, violet, and amber edge lights fade in, and a holographic halo ring with sparkles appears and slowly spins. Four project buildings rise out of the floor, back pair first, each lighting its portal as it settles. Escape returns to the approach phase and reverses all of this, sinking the buildings front pair first.
+- **Project buildings:** portal frames with slanted tops, blank header plates, recessed display cavities, and abstract motifs (a dot wave, wireframe cubes, wave lines, a triangulated mountain) in cyan, violet, and amber. They line the main road toward the monolith with their portals facing across it, so the road view sees them at an angle. They glow softly until selected. They are absent during the approach and stay fixed in world space; on narrow viewports the front pair leaves the frame first.
 - **Camera:** a continuous solver frames the monolith per phase from its height and base width and the viewport aspect. It keeps the camera over the floor and damps changes during resize.
+- **Selecting projects:** in the project world, tap or click a building to move the camera in front of its portal and light it fully. Swipe left or right, or use the arrow keys, to go to the next or previous building; tap empty space or press Escape to return to the road view, and press Escape again to go back to the approach. Mouse hover brightens a building.
+- **Floor:** glazed dark ceramic tiles with glowing seams and intersection nodes. On `high` and `medium` a planar reflection mirrors the monolith, ring, and buildings with wet-floor streaks that break along the tile joints. The floor also reflects the sky's amber horizon glow and violet mist, so the far floor carries warm and violet sheen even during the approach. The grid glows softly during the approach and brightens in the project world.
 - **Rendering:** MSAA, bloom, and tone mapping on `high` and `medium`. The canvas stays transparent over a CSS sky, mist, and grain backdrop.
-- **Motion preferences:** with `prefers-reduced-motion`, the grid walk and ring spin stay still.
-- **Not built yet:** the four project buildings, skyline and 3D haze, raycast interaction, frame-time-based quality, and the remaining items in [docs/implementation-phases.md](docs/implementation-phases.md).
+- **Motion preferences:** with `prefers-reduced-motion`, the grid walk and ring spin stay still, and the project buildings appear in place instead of rising.
+- **Not built yet:** project labels and content, skyline and 3D haze, frame-time-based quality, and the remaining items in [docs/implementation-phases.md](docs/implementation-phases.md).
 
 ## Presentation phases
 

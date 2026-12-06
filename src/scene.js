@@ -1,15 +1,21 @@
 import * as THREE from 'three';
 import { createFloor } from './floor.js';
 import { createCentralMonolith } from './central-monolith.js';
+import { createProjectBuildings } from './project-buildings.js';
 
 export function createWorld({ quality } = {}) {
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x071224, 0.0085);
 
-  const floor = createFloor();
+  const floor = createFloor({ reflection: quality?.reflection });
   scene.add(floor);
   const monolith = createCentralMonolith({ sparkles: quality?.sparkles ?? true });
   scene.add(monolith);
+  const projects = createProjectBuildings({
+    lights: quality?.projectLights ?? true,
+    density: quality?.motifDensity ?? 1,
+  });
+  scene.add(projects);
 
   const hemisphere = new THREE.HemisphereLight(0x8db8e8, 0x03050d, 1.65);
   scene.add(hemisphere);
@@ -32,5 +38,5 @@ export function createWorld({ quality } = {}) {
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
 
-  return { scene, camera, floor, monolith };
+  return { scene, camera, floor, monolith, projects };
 }
