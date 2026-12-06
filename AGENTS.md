@@ -1,0 +1,64 @@
+# Agent Development Guide
+
+## Project overview
+
+This is a personal homepage built as an explorable cinematic Three.js/WebGL world inspired by a dark neon sci-fi environment. The experience is world-first: a monumental central building and four project structures form the primary navigation surface.
+
+## Source of truth
+
+- `index.html` is the application shell and canvas mount point.
+- `styles.css` controls page-level layout, viewport behavior, and fallback atmosphere.
+- `script.js` is the current runtime entry point until the Three.js modules are introduced.
+- `reference.png` is a visual reference only; do not overwrite or modify it.
+
+## Visual direction
+
+- Keep the world free of navigation bars, labels, cards, and other conventional UI until explicitly requested.
+- Use a low cinematic camera over a large dark blue-black metallic floor.
+- Preserve a strong central building, four secondary project buildings, a soft horizon glow, atmospheric haze, distant structures, and restrained cyan, violet, and amber lighting.
+- Use real depth, reflective materials, emissive architectural details, and controlled bloom to approach the reference image’s cinematic quality.
+- Keep the visual language original and atmospheric; avoid copying branded characters, logos, or exact film assets.
+
+## Renderer and architecture
+
+- Three.js/WebGL is the primary renderer and implementation direction.
+- Keep scene construction, renderer effects, runtime phase state, camera composition, and interaction logic in separate modules.
+- Use a minimal Three.js dependency setup; do not add an application framework unless explicitly requested.
+- Prefer procedural geometry for the floor, buildings, skyline, portals, ring structure, and atmospheric elements.
+- Introduce external models or textures only when they materially improve the scene and are intentionally approved.
+- Use physically based materials, emissive trim, fog, atmospheric layers, and selective postprocessing rather than flat screen-space approximations.
+
+## Responsive cinematic camera
+
+- Do not require a fixed aspect ratio. The same world must work naturally in landscape, portrait, narrow, and resized browser viewports.
+- Keep world geometry and phase semantics stable while continuously adapting camera distance, field of view, target, and small framing offsets.
+- Use a constraint-based camera solver rather than discrete desktop/tablet/mobile layouts or profile breakpoints.
+- Keep the main building centered and readable, preserve its base and stairs, retain enough foreground floor to communicate scale, and keep the horizon behind the structure.
+- Treat secondary buildings as lower-priority composition elements: they may gradually leave the frame on narrow screens without being repositioned or removed from the world.
+- Keep a selected or focused project building visible and interactive when interaction requires it.
+- Smooth camera changes during resize and orientation changes; do not snap or regenerate geometry.
+- Preserve camera position, target, phase, and selection through resizing, then interpolate toward the new composition.
+
+## Runtime phases
+
+The homepage has two explicit, reversible presentation phases:
+
+1. **Approach / start** — a low camera travels across the reflective floor toward one monumental building at the horizon. The phase is atmospheric and intentionally free of conventional UI.
+2. **Project world / interaction** — the camera settles near the central building and four secondary project buildings become available as world interactions. Contextual UI may appear only when it helps the current interaction.
+
+Transitions must be explicit and independent of resize handling. Enter, click, or tap may enter the project world; Escape or an equivalent deliberate action returns to the approach phase. Do not add ambient camera drift or decorative animation outside the active phase behavior.
+
+## Interaction and accessibility
+
+- Use raycasting against named building groups for pointer and touch focus.
+- Support keyboard focus, Enter/Space activation, and Escape to return to the approach phase.
+- Provide accessible metadata for the active phase and interactive project targets.
+- Keep decorative scene elements non-semantic and ensure essential project actions have an accessible equivalent.
+
+## Performance and validation
+
+- Provide adaptive quality settings for bloom, reflections, shadows, particles, fog, and pixel ratio.
+- Prefer stable frame time and readable composition over maximum effect density.
+- Validate wide landscape, standard landscape, portrait, and live browser resize behavior.
+- Validate phase transitions, orientation changes, keyboard and touch interaction, selected-building focus, and reduced-effects rendering.
+- Confirm that resize changes the camera composition continuously without changing world geometry or causing unwanted motion.
