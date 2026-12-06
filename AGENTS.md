@@ -62,3 +62,14 @@ Transitions must be explicit and independent of resize handling. Enter, click, o
 - Validate wide landscape, standard landscape, portrait, and live browser resize behavior.
 - Validate phase transitions, orientation changes, keyboard and touch interaction, selected-building focus, and reduced-effects rendering.
 - Confirm that resize changes the camera composition continuously without changing world geometry or causing unwanted motion.
+
+## Safety and approval policy
+
+- Treat the repository root as the boundary of the task.
+- Do not read, write, create, delete, execute, or inspect files outside the repository without explicit confirmation first.
+- Do not request elevated permissions without explaining the exact command and target.
+- Never run `git push`, create or update a pull request, merge a pull request, publish a release, or send an external message without explicit confirmation in the current conversation.
+- Never use destructive commands such as `git reset --hard`, `git checkout --`, `rm -rf`, or equivalent cleanup commands without explicit confirmation.
+- Before installing dependencies or accessing a network resource, state what will be accessed and why.
+- Treat generated files, secrets, credentials, and unrelated worktree changes as out of scope unless explicitly requested.
+- If an action could affect external systems or other people, stop and ask before performing it.
