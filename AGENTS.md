@@ -15,19 +15,25 @@ This is a personal homepage built as an explorable cinematic Three.js/WebGL worl
 
 | Module | Responsibility |
 | --- | --- |
-| `src/scene.js` | Assembles the world: fog, floor, central monolith, scene lights, and the perspective camera. |
-| `src/floor.js` | Reflective floor plane and emissive grid (`FloorGrid`); exports `FLOOR_SIZE` and `GRID_SPACING`. |
+| `src/scene.js` | Assembles the world: fog, floor, central monolith, project buildings, scene lights, and the perspective camera. |
+| `src/architecture.js` | Shared architectural vocabulary: palette, material recipe, chamfered blocks, and emissive strips (merged for line drawings). |
+| `src/floor.js` | Tiled ceramic floor (`FloorSurface`): a MeshStandardMaterial extended with procedural tiles, wet patches, the emissive grid, and planar-reflection sampling; exports `FLOOR_SIZE` and `GRID_SPACING`. |
+| `src/reflection.js` | Planar mirror pass for the floor: renders the scene from the mirrored camera into a half-float target before the main render. |
 | `src/central-monolith.js` | Procedural central building (slab, plinths, stairs, edge lights, facade brackets, local lights); exports `MONOLITH_BOUNDS` for camera framing. |
+| `src/project-buildings.js` | The four portal buildings (frame, header plate, cavity, motif, light strips, base platform, floor seam, accent light). Named `ProjectBuilding01`–`04` roots with project `userData` and a layer-1 raycast proxy. |
 | `src/halo-ring.js` | Shader-driven holographic ring around the monolith, its `HaloRingSpinner` group, and sparkles. |
-| `src/camera.js` | Constraint-based camera solver per phase, damped interpolation, and resize reframing. |
+| `src/camera.js` | Constraint-based camera solver per phase and for a selected project building, damped position and slerped orientation, and resize reframing. |
 | `src/renderer.js` | WebGL renderer setup, color management, tone mapping, size and pixel ratio. |
 | `src/effects.js` | Postprocessing chain (MSAA composer, bloom, output, alpha restore) or a direct render when bloom is off. |
 | `src/quality.js` | Quality presets (`high`, `medium`, `low`) and their selection. |
-| `src/input.js` | Canvas keyboard/pointer activation and Escape handling. |
+| `src/input.js` | Canvas input: tap/click/Enter to enter, tap to select a building, horizontal swipes and arrow keys to step, mouse hover, and Escape (clear selection, then leave). |
 | `src/runtime/phase.js` | Phase state, phase metadata, and the `gridworldphasechange` event. |
+| `src/runtime/selection.js` | Selected and hovered project building, raycast picking, live-region announcements, and the `gridworldselectionchange` event. |
 | `src/runtime/loop.js` | Render loop with start/stop for page visibility. |
-| `src/runtime/approach-walk.js` | Approach-phase grid streaming that reads as walking toward the monolith. |
-| `src/runtime/monolith-glow.js` | Fades the monolith's emissive materials, ring, sparkles, and local lights between phases. |
+| `src/runtime/approach-walk.js` | Approach-phase floor streaming that reads as walking toward the monolith, and the grid's glow level per phase. |
+| `src/runtime/glow.js` | Collects a root's emissive materials, point clouds, `uGlow` shaders, and lights, and scales them by one glow level. |
+| `src/runtime/monolith-glow.js` | Fades the monolith's glow between phases. |
+| `src/runtime/project-rise.js` | Raises the project buildings out of the floor (staggered, reversible) when the project world is entered and sinks them on return; drives their glow (soft when idle, brighter on hover, full when selected) and floor seams. |
 | `src/runtime/ring-spin.js` | Project-world rotation of the halo ring. |
 
 ## Visual direction

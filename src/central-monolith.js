@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { createHaloRing } from './halo-ring.js';
+import { COLORS, box, material, polyline, strip } from './architecture.js';
 
 const MONOLITH_POSITION = new THREE.Vector3(0, 0, -12);
 // Widest part of the building: the bottom plinth.
@@ -24,72 +25,6 @@ const SLAB = {
   crown: { left: -5.1, right: 5.4, leftY: 17.2, rightY: 18.6, back: -1.1 },
   chamfer: 0.55,
 };
-
-const COLORS = {
-  shell: 0x1a2940,
-  shellDeep: 0x101b2c,
-  shellEdge: 0x2a3f5c,
-  slab: 0x16233a,
-  cyan: 0x57e9ff,
-  violet: 0x9a71ff,
-  amber: 0xffb84f,
-};
-
-function material(color, { emissive = 0x000000, intensity = 0, roughness = 0.42, metalness = 0.8 } = {}) {
-  return new THREE.MeshStandardMaterial({
-    color,
-    metalness,
-    roughness,
-    emissive,
-    emissiveIntensity: intensity,
-    flatShading: intensity === 0,
-    toneMapped: intensity === 0,
-  });
-}
-
-// Axis-aligned block with chamfered edges whose outer size matches width/height/depth exactly.
-function box(width, height, depth, position, surface, bevel = 0.08) {
-  const b = Math.min(bevel, width / 4, height / 4, depth / 4);
-  const shape = new THREE.Shape();
-  shape.moveTo(-width / 2 + b, -height / 2 + b);
-  shape.lineTo(width / 2 - b, -height / 2 + b);
-  shape.lineTo(width / 2 - b, height / 2 - b);
-  shape.lineTo(-width / 2 + b, height / 2 - b);
-  shape.closePath();
-
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: depth - b * 2,
-    bevelEnabled: b > 0,
-    bevelSegments: 1,
-    bevelSize: b,
-    bevelThickness: b,
-  });
-  geometry.translate(0, 0, -(depth - b * 2) / 2);
-
-  const mesh = new THREE.Mesh(geometry, surface);
-  mesh.position.copy(position);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  return mesh;
-}
-
-// Thin emissive bar between two points, used for edge light along non-axis-aligned lines.
-function strip(from, to, thickness, surface) {
-  const direction = new THREE.Vector3().subVectors(to, from);
-  const length = direction.length();
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(thickness, length, thickness), surface);
-  mesh.position.addVectors(from, to).multiplyScalar(0.5);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
-  return mesh;
-}
-
-function polyline(points, thickness, surface) {
-  const group = new THREE.Group();
-  for (let index = 0; index < points.length - 1; index += 1) {
-    group.add(strip(points[index], points[index + 1], thickness, surface));
-  }
-  return group;
-}
 
 function slabCorners() {
   const { base, crown, chamfer } = SLAB;

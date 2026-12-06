@@ -1,20 +1,30 @@
 // Adaptive quality presets. `?quality=high|medium|low` overrides the device heuristic;
-// `low` is the reduced-effects path (no bloom, 1x pixel ratio).
+// `low` is the reduced-effects path (no bloom, no floor reflection, 1x pixel ratio, no
+// project accent lights).
 export const QUALITY_PRESETS = {
   high: {
     maxPixelRatio: 2,
     bloom: { enabled: true, strength: 0.55, radius: 0.5, threshold: 1.0 },
     sparkles: true,
+    projectLights: true,
+    motifDensity: 1,
+    reflection: { enabled: true, scale: 0.5, taps: 4, strength: 1.1 },
   },
   medium: {
     maxPixelRatio: 1.25,
     bloom: { enabled: true, strength: 0.5, radius: 0.4, threshold: 1.0 },
     sparkles: true,
+    projectLights: true,
+    motifDensity: 0.8,
+    reflection: { enabled: true, scale: 0.35, taps: 3, strength: 1.1 },
   },
   low: {
     maxPixelRatio: 1,
     bloom: { enabled: false },
     sparkles: false,
+    projectLights: false,
+    motifDensity: 0.6,
+    reflection: { enabled: false },
   },
 };
 

@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { createPhaseController } from './runtime/phase.js';
 import { createRenderLoop } from './runtime/loop.js';
 import { attachInput } from './input.js';
@@ -7,8 +8,11 @@ import { createCameraController } from './camera.js';
 import { createApproachWalk } from './runtime/approach-walk.js';
 import { createMonolithGlow } from './runtime/monolith-glow.js';
 import { createRingSpin } from './runtime/ring-spin.js';
+import { createProjectRise } from './runtime/project-rise.js';
+import { createProjectSelection } from './runtime/selection.js';
 import { createEffects } from './effects.js';
 import { resolveQuality } from './quality.js';
+import { createPlanarReflection } from './reflection.js';
 
 const canvas = document.querySelector('#grid-canvas');
 const worldElement = document.querySelector('#world');
@@ -18,20 +22,32 @@ if (!canvas || !worldElement) {
 }
 
 const quality = resolveQuality();
-const { scene, camera, floor, monolith } = createWorld({ quality });
+const { scene, camera, floor, monolith, projects } = createWorld({ quality });
 const renderer = createRenderer(canvas, quality);
 const effects = createEffects({ renderer, scene, camera, quality });
+const reflection = quality.reflection?.enabled
+  ? createPlanarReflection({ renderer, scene, surface: floor.getObjectByName('FloorSurface'), scale: quality.reflection.scale })
+  : null;
+if (reflection) floor.userData.attachReflection(reflection);
 const phase = createPhaseController({ world: worldElement, canvas });
 const cameraController = createCameraController(camera);
 const approachWalk = createApproachWalk({ floor, phase: phase.phase });
 const monolithGlow = createMonolithGlow({ monolith, phase: phase.phase });
 const ringSpin = createRingSpin({ monolith, phase: phase.phase });
+// Compile every material while the project buildings are still visible, so their first
+// rise does not stall on shader compilation. The rise then hides them for the approach.
+renderer.compile(scene, camera);
+const projectRise = createProjectRise({ projects, phase: phase.phase });
 const loop = createRenderLoop({
-  render: effects.render,
+  render: () => {
+    reflection?.update(camera);
+    effects.render();
+  },
   update: (deltaSeconds) => {
     approachWalk.update(deltaSeconds);
     monolithGlow.update(deltaSeconds);
     ringSpin.update(deltaSeconds);
+    projectRise.update(deltaSeconds);
     cameraController.update(deltaSeconds);
   },
 });
@@ -42,6 +58,10 @@ function resize({ immediate = false } = {}) {
   const height = Math.max(window.innerHeight, 1);
   resizeRenderer(renderer, camera, width, height, quality);
   effects.setSize(width, height);
+  if (reflection) {
+    const drawing = renderer.getDrawingBufferSize(new THREE.Vector2());
+    reflection.setSize(drawing.x, drawing.y);
+  }
   cameraController.resize({ immediate });
 }
 
@@ -59,12 +79,27 @@ function watchPixelRatio() {
 resize({ immediate: true });
 window.addEventListener('resize', () => resize(), { passive: true });
 watchPixelRatio();
-attachInput({ canvas, phase });
+const selection = createProjectSelection({
+  canvas,
+  camera,
+  projects,
+  status: document.querySelector('#world-status'),
+});
+attachInput({ canvas, phase, selection });
+canvas.addEventListener('gridworldselectionchange', (event) => {
+  cameraController.setFocus(event.detail.root);
+  projectRise.setSelection(event.detail);
+});
 canvas.addEventListener('gridworldphasechange', (event) => {
   cameraController.setPhase(event.detail.phase);
   approachWalk.setPhase(event.detail.phase);
   monolithGlow.setPhase(event.detail.phase);
   ringSpin.setPhase(event.detail.phase);
+  projectRise.setPhase(event.detail.phase);
+  if (event.detail.phase !== 'interaction') {
+    selection.clear({ silent: true });
+    selection.hover(null);
+  }
 });
 
 document.addEventListener('visibilitychange', () => {
@@ -79,5 +114,14 @@ window.gridWorld = {
     return phase.phase;
   },
   enterInteraction: phase.enterInteraction,
+  returnToStart: phase.returnToStart,
+  get selected() {
+    return selection.selected;
+  },
+  select: (id) => selection.select(id),
+  step: (direction) => selection.step(direction),
+  get projectRise() {
+    return projectRise.progress;
+  },
   quality: quality.name,
 };

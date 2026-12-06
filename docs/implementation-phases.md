@@ -17,13 +17,13 @@ Each phase's work items are checkboxes: `[x]` is in place, `[ ]` is open, and an
 | Phase | Done |
 | --- | --- |
 | [1 — Runtime foundation](#phase-1--runtime-foundation) | 6 / 6 |
-| [2 — Continuous cinematic camera](#phase-2--continuous-cinematic-camera) | 6 / 8 |
-| [3 — Reflective floor and horizon](#phase-3--reflective-floor-and-horizon) | 3 / 7 |
+| [2 — Continuous cinematic camera](#phase-2--continuous-cinematic-camera) | 7 / 8 |
+| [3 — Reflective floor and horizon](#phase-3--reflective-floor-and-horizon) | 6 / 7 |
 | [4 — Central monolith](#phase-4--central-monolith) | 6 / 7 |
-| [5 — Project buildings](#phase-5--project-buildings) | 0 / 6 |
+| [5 — Project buildings](#phase-5--project-buildings) | 7 / 7 |
 | [6 — Atmosphere and background depth](#phase-6--atmosphere-and-background-depth) | 3 / 7 |
 | [7 — Lighting and postprocessing](#phase-7--lighting-and-postprocessing) | 3 / 6 |
-| [8 — Phase transitions and interaction](#phase-8--phase-transitions-and-interaction) | 5 / 8 |
+| [8 — Phase transitions and interaction](#phase-8--phase-transitions-and-interaction) | 9 / 9 |
 | [9 — Adaptive quality and resilience](#phase-9--adaptive-quality-and-resilience) | 1 / 6 |
 | [10 — Visual and behavioral validation](#phase-10--visual-and-behavioral-validation) | 0 / 21 |
 
@@ -60,7 +60,7 @@ Build the camera system before adding detailed geometry. Composition is the foun
 - [x] Preserve the same world coordinates in landscape, portrait, narrow, and resized browser viewports.
 - [x] Smooth camera changes during resize and orientation changes.
 - [x] Keep the main building centered and readable, retain its base and stairs, preserve a large foreground floor, and keep the horizon behind the structure.
-- [ ] Treat secondary buildings as lower-priority composition elements that may naturally leave the frame on narrow screens. *Waits on Phase 5.*
+- [x] Treat secondary buildings as lower-priority composition elements that may naturally leave the frame on narrow screens. *The solver still frames only the monolith; the front pair reaches the frame edge at 16:9, clips on anything narrower, and all four leave in portrait.*
 
 ### Completion criteria
 
@@ -75,12 +75,12 @@ Create the foreground surface and lighting foundation.
 
 ### Work
 
-- [x] Add a large dark blue-black metallic floor plane.
-- [x] Add real grid geometry extending beyond the camera frustum.
-- [ ] Add restrained cyan grid emission with depth-aware fading. *The grid fades only through scene fog.*
-- [ ] Add subtle violet and amber light accents. *Only the monolith's lights reach the floor, and only in the project world phase.*
-- [x] Add broad soft horizon illumination.
-- [ ] Add physically based roughness and normal variation for a wet metallic response. *Uniform roughness; no normal variation.*
+- [x] Add a large dark blue-black metallic floor plane. *Glazed dark ceramic tiles, one per grid cell, with a planar reflection (streak-blurred, Fresnel-weighted) on `high` and `medium`.*
+- [x] Add real grid geometry extending beyond the camera frustum. *Drawn in the floor shader as anti-aliased seams between tiles.*
+- [x] Add restrained cyan grid emission with depth-aware fading. *Lines, a soft halo, and brighter intersection nodes fade with distance; the grid glows softly in the approach and brightens in the project world.*
+- [x] Add subtle violet and amber light accents. *The floor reflects the CSS sky (its amber horizon glow and violet mist) in both phases; the monolith and buildings add their light in the project world.*
+- [x] Add broad soft horizon illumination. *The floor shader mirrors the stylesheet's sky gradients, so the horizon glow reflects where the mirror pass sees only empty sky.*
+- [x] Add physically based roughness and normal variation for a wet metallic response. *Per-tile tone, roughness, and tilt, darker joints, and low-frequency wet patches.*
 - [ ] Establish low-intensity environment, directional, and local lighting. *Hemisphere, directional fill, and local lights exist; no environment map.*
 
 ### Completion criteria
@@ -117,12 +117,13 @@ Add the four secondary structures as reusable interactive world objects.
 
 ### Work
 
-- [ ] Place four project buildings around the central structure in stable world space.
-- [ ] Build each from shared architectural components with distinct proportions and silhouettes.
-- [ ] Add portal frames, recessed display cavities, emissive outlines, and base platforms.
-- [ ] Assign cyan, violet, and amber accent roles.
-- [ ] Add simple abstract motifs inside the portals without introducing final project content yet.
-- [ ] Name each building root for raycasting and accessibility metadata.
+- [x] Place four project buildings around the central structure in stable world space. *They line the main road at x = ±12, portals facing across it; their depths come from unprojecting the reference's building bases through the 16:9 project-world camera.*
+- [x] Build each from shared architectural components with distinct proportions and silhouettes.
+- [x] Add portal frames, recessed display cavities, emissive outlines, and base platforms.
+- [x] Assign cyan, violet, and amber accent roles.
+- [x] Add simple abstract motifs inside the portals without introducing final project content yet.
+- [x] Name each building root for raycasting and accessibility metadata. *Roots carry `userData` and a layer-1 hit proxy; raycasting itself is Phase 8.*
+- [x] Keep the buildings absent during the approach and raise them out of the floor, staggered and reversibly, on entering the project world. *Reduced motion fades them in place.*
 
 ### Completion criteria
 
@@ -161,7 +162,7 @@ Tune the cinematic finish after the geometry and composition are stable.
 - [x] Add selective emissive bloom.
 - [ ] Add tone mapping and restrained color grading. *Tone mapping only.*
 - [ ] Add subtle vignette and optional grain. *Grain only, as a CSS overlay.*
-- [ ] Tune colored local lights around portals, stairs, grid, and ring segments. *Ongoing; portals wait on Phase 5.*
+- [ ] Tune colored local lights around portals, stairs, grid, and ring segments. *Ongoing; each portal has one accent light (off on `low`).*
 - [x] Preserve dark silhouettes while allowing emissive details to glow.
 - [x] Keep expensive effects configurable by quality level.
 
@@ -181,11 +182,12 @@ Connect the world to the two presentation phases.
 - [x] Implement the `start` phase with a low camera traveling toward the central building. *Travel is conveyed by the floor grid streaming toward a fixed camera.*
 - [x] Keep the central destination fixed in world space.
 - [x] Implement the `interaction` phase with the camera settled near the central building.
-- [ ] Reveal or activate the four project buildings through the transition. *Waits on Phase 5.*
+- [x] Reveal or activate the four project buildings through the transition.
 - [x] Add smooth interpolation for camera position and target.
-- [ ] Add raycasting against building root groups.
-- [ ] Add pointer hover, touch selection, keyboard focus, Enter/Space activation, and Escape return. *Canvas focus, click/tap, Enter/Space, and Escape exist; no hover or per-building selection.*
+- [x] Add raycasting against building root groups. *Against each building's layer-1 hit proxy; only fully risen buildings respond.*
+- [x] Add pointer hover, touch selection, keyboard focus, Enter/Space activation, and Escape return. *Tap or click selects, horizontal swipes and arrow keys step through the buildings, mouse hover brightens one, and Escape clears the selection before leaving the project world. Selections are announced in a polite live region.*
 - [x] Keep contextual UI deferred until the world interaction proves useful without it.
+- [x] Activating a project building moves the camera close to it and turns it to face that portal; Escape or a deliberate back action returns to the road view of the project world. *Standing buildings glow softly; hover brightens one and selection lights it fully.*
 
 ### Completion criteria
 
@@ -200,7 +202,7 @@ Make the experience dependable across devices.
 
 ### Work
 
-- [ ] Add quality controls for pixel ratio, bloom, reflections, shadows, fog, particles, and skyline density. *Pixel ratio, bloom, and sparkles only.*
+- [ ] Add quality controls for pixel ratio, bloom, reflections, shadows, fog, particles, and skyline density. *Pixel ratio, bloom, sparkles, floor reflection, project lights, and motif density only.*
 - [ ] Prefer frame-time measurements over device-category assumptions. *Presets are chosen from pointer type and CPU core count.*
 - [ ] Reduce effects progressively rather than changing the composition. *Presets keep the composition but are fixed for the session.*
 - [x] Pause or reduce rendering when the page is hidden.
