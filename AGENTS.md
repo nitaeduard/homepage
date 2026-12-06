@@ -6,10 +6,29 @@ This is a personal homepage built as an explorable cinematic Three.js/WebGL worl
 
 ## Source of truth
 
-- `index.html` is the application shell and canvas mount point.
-- `styles.css` controls page-level layout, viewport behavior, and fallback atmosphere.
-- `script.js` is the current runtime entry point until the Three.js modules are introduced.
+- `index.html` is the application shell: the `#world` container, CSS sky and mist layers, and the `#grid-canvas` mount point.
+- `styles.css` controls page-level layout, viewport behavior, the CSS sky, mist, film grain, and fallback atmosphere behind the transparent canvas.
+- `src/main.js` is the runtime entry point; it wires the modules below together and owns resize handling.
 - `reference.png` is a visual reference only; do not overwrite or modify it.
+
+### Module map
+
+| Module | Responsibility |
+| --- | --- |
+| `src/scene.js` | Assembles the world: fog, floor, central monolith, scene lights, and the perspective camera. |
+| `src/floor.js` | Reflective floor plane and emissive grid (`FloorGrid`); exports `FLOOR_SIZE` and `GRID_SPACING`. |
+| `src/central-monolith.js` | Procedural central building (slab, plinths, stairs, edge lights, facade brackets, local lights); exports `MONOLITH_BOUNDS` for camera framing. |
+| `src/halo-ring.js` | Shader-driven holographic ring around the monolith, its `HaloRingSpinner` group, and sparkles. |
+| `src/camera.js` | Constraint-based camera solver per phase, damped interpolation, and resize reframing. |
+| `src/renderer.js` | WebGL renderer setup, color management, tone mapping, size and pixel ratio. |
+| `src/effects.js` | Postprocessing chain (MSAA composer, bloom, output, alpha restore) or a direct render when bloom is off. |
+| `src/quality.js` | Quality presets (`high`, `medium`, `low`) and their selection. |
+| `src/input.js` | Canvas keyboard/pointer activation and Escape handling. |
+| `src/runtime/phase.js` | Phase state, phase metadata, and the `gridworldphasechange` event. |
+| `src/runtime/loop.js` | Render loop with start/stop for page visibility. |
+| `src/runtime/approach-walk.js` | Approach-phase grid streaming that reads as walking toward the monolith. |
+| `src/runtime/monolith-glow.js` | Fades the monolith's emissive materials, ring, sparkles, and local lights between phases. |
+| `src/runtime/ring-spin.js` | Project-world rotation of the halo ring. |
 
 ## Visual direction
 
@@ -26,6 +45,8 @@ This is a personal homepage built as an explorable cinematic Three.js/WebGL worl
 - Use a minimal Three.js dependency setup; do not add an application framework unless explicitly requested.
 - Prefer procedural geometry for the floor, buildings, skyline, portals, ring structure, and atmospheric elements.
 - Introduce external models or textures only when they materially improve the scene and are intentionally approved.
+- The canvas is transparent over the CSS sky. Every render path must output valid premultiplied alpha (alpha at least as bright as the color added), including additive and postprocessed light.
+- Runtime behaviors react to `gridworldphasechange` through their own `setPhase` and `update` functions and respect `prefers-reduced-motion`.
 - Use physically based materials, emissive trim, fog, atmospheric layers, and selective postprocessing rather than flat screen-space approximations.
 
 ## Responsive cinematic camera
@@ -57,7 +78,7 @@ Transitions must be explicit and independent of resize handling. Enter, click, o
 
 ## Performance and validation
 
-- Provide adaptive quality settings for bloom, reflections, shadows, particles, fog, and pixel ratio.
+- Provide adaptive quality settings for bloom, reflections, shadows, particles, fog, and pixel ratio. `?quality=high|medium|low` overrides the automatic preset; `low` is the reduced-effects path.
 - Prefer stable frame time and readable composition over maximum effect density.
 - Validate wide landscape, standard landscape, portrait, and live browser resize behavior.
 - Validate phase transitions, orientation changes, keyboard and touch interaction, selected-building focus, and reduced-effects rendering.

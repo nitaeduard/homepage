@@ -1,6 +1,6 @@
 # Proposed Three.js Implementation Phases
 
-This document is the working implementation reference for the cinematic Three.js homepage world. It replaces the earlier renderer-specific planning and should guide the next build sequence.
+This document is the working implementation reference for the cinematic Three.js homepage world and guides the build sequence.
 
 ## Goals
 
@@ -10,18 +10,35 @@ This document is the working implementation reference for the cinematic Three.js
 - Preserve a stable world while continuously adapting the camera to the viewport.
 - Make the approach and interaction phases explicit, reversible, and independent from resize handling.
 
+## Current status
+
+Each phase's work items are checkboxes: `[x]` is in place, `[ ]` is open, and an italic note on an open item says what is missing. Update a box and its count here when a change lands.
+
+| Phase | Done |
+| --- | --- |
+| [1 — Runtime foundation](#phase-1--runtime-foundation) | 6 / 6 |
+| [2 — Continuous cinematic camera](#phase-2--continuous-cinematic-camera) | 6 / 8 |
+| [3 — Reflective floor and horizon](#phase-3--reflective-floor-and-horizon) | 3 / 7 |
+| [4 — Central monolith](#phase-4--central-monolith) | 6 / 7 |
+| [5 — Project buildings](#phase-5--project-buildings) | 0 / 6 |
+| [6 — Atmosphere and background depth](#phase-6--atmosphere-and-background-depth) | 3 / 7 |
+| [7 — Lighting and postprocessing](#phase-7--lighting-and-postprocessing) | 3 / 6 |
+| [8 — Phase transitions and interaction](#phase-8--phase-transitions-and-interaction) | 5 / 8 |
+| [9 — Adaptive quality and resilience](#phase-9--adaptive-quality-and-resilience) | 1 / 6 |
+| [10 — Visual and behavioral validation](#phase-10--visual-and-behavioral-validation) | 0 / 21 |
+
 ## Phase 1 — Runtime foundation
 
 Establish the minimal Three.js application shell and runtime boundaries.
 
 ### Work
 
-- Add the Three.js dependency and minimal local development setup.
-- Mount a WebGL renderer from the existing page shell.
-- Create the scene, perspective camera, clock, render loop, and resize handling.
-- Set up color management, tone mapping, capped pixel ratio, and a dark initial clear color.
-- Separate runtime phase state, camera state, scene construction, interaction, and rendering effects.
-- Keep page-level CSS limited to viewport sizing, overflow handling, and fallback presentation.
+- [x] Add the Three.js dependency and minimal local development setup.
+- [x] Mount a WebGL renderer from the existing page shell.
+- [x] Create the scene, perspective camera, clock, render loop, and resize handling.
+- [x] Set up color management, tone mapping, capped pixel ratio, and a dark initial clear color.
+- [x] Separate runtime phase state, camera state, scene construction, interaction, and rendering effects.
+- [x] Keep page-level CSS limited to viewport sizing, overflow handling, and fallback presentation.
 
 ### Completion criteria
 
@@ -36,14 +53,14 @@ Build the camera system before adding detailed geometry. Composition is the foun
 
 ### Work
 
-- Define explicit camera state for `start` and `interaction` phases.
-- Implement a continuous constraint-based composition solver.
-- Let the solver adjust camera distance, field of view, target position, and small framing offsets.
-- Use viewport dimensions continuously rather than desktop/tablet/mobile breakpoints.
-- Preserve the same world coordinates in landscape, portrait, narrow, and resized browser viewports.
-- Smooth camera changes during resize and orientation changes.
-- Keep the main building centered and readable, retain its base and stairs, preserve a large foreground floor, and keep the horizon behind the structure.
-- Treat secondary buildings as lower-priority composition elements that may naturally leave the frame on narrow screens.
+- [x] Define explicit camera state for `start` and `interaction` phases.
+- [x] Implement a continuous constraint-based composition solver.
+- [ ] Let the solver adjust camera distance, field of view, target position, and small framing offsets. *Distance and target only; field of view is fixed and there are no horizontal offsets.*
+- [x] Use viewport dimensions continuously rather than desktop/tablet/mobile breakpoints.
+- [x] Preserve the same world coordinates in landscape, portrait, narrow, and resized browser viewports.
+- [x] Smooth camera changes during resize and orientation changes.
+- [x] Keep the main building centered and readable, retain its base and stairs, preserve a large foreground floor, and keep the horizon behind the structure.
+- [ ] Treat secondary buildings as lower-priority composition elements that may naturally leave the frame on narrow screens. *Waits on Phase 5.*
 
 ### Completion criteria
 
@@ -58,13 +75,13 @@ Create the foreground surface and lighting foundation.
 
 ### Work
 
-- Add a large dark blue-black metallic floor plane.
-- Add real grid geometry extending beyond the camera frustum.
-- Add restrained cyan grid emission with depth-aware fading.
-- Add subtle violet and amber light accents.
-- Add broad soft horizon illumination.
-- Add physically based roughness and normal variation for a wet metallic response.
-- Establish low-intensity environment, directional, and local lighting.
+- [x] Add a large dark blue-black metallic floor plane.
+- [x] Add real grid geometry extending beyond the camera frustum.
+- [ ] Add restrained cyan grid emission with depth-aware fading. *The grid fades only through scene fog.*
+- [ ] Add subtle violet and amber light accents. *Only the monolith's lights reach the floor, and only in the project world phase.*
+- [x] Add broad soft horizon illumination.
+- [ ] Add physically based roughness and normal variation for a wet metallic response. *Uniform roughness; no normal variation.*
+- [ ] Establish low-intensity environment, directional, and local lighting. *Hemisphere, directional fill, and local lights exist; no environment map.*
 
 ### Completion criteria
 
@@ -79,13 +96,13 @@ Build the primary visual anchor from procedural architectural geometry.
 
 ### Work
 
-- Create a tall, asymmetrical low-poly central building.
-- Add beveled edges and separate structural panels.
-- Add cyan-lit and violet-lit side faces.
-- Add inset facade panels and emissive trim geometry.
-- Add a stepped base, stairs, and amber stair lighting.
-- Add a central facade area reserved for future identity or project content.
-- Add a controlled local light halo without flattening the silhouette.
+- [x] Create a tall, asymmetrical low-poly central building.
+- [x] Add beveled edges and separate structural panels.
+- [x] Add cyan-lit and violet-lit side faces.
+- [ ] Add inset facade panels and emissive trim geometry. *Emissive trim exists; no inset facade panels.*
+- [x] Add a stepped base, stairs, and amber stair lighting.
+- [x] Add a central facade area reserved for future identity or project content.
+- [x] Add a controlled local light halo without flattening the silhouette.
 
 ### Completion criteria
 
@@ -100,12 +117,12 @@ Add the four secondary structures as reusable interactive world objects.
 
 ### Work
 
-- Place four project buildings around the central structure in stable world space.
-- Build each from shared architectural components with distinct proportions and silhouettes.
-- Add portal frames, recessed display cavities, emissive outlines, and base platforms.
-- Assign cyan, violet, and amber accent roles.
-- Add simple abstract motifs inside the portals without introducing final project content yet.
-- Name each building root for raycasting and accessibility metadata.
+- [ ] Place four project buildings around the central structure in stable world space.
+- [ ] Build each from shared architectural components with distinct proportions and silhouettes.
+- [ ] Add portal frames, recessed display cavities, emissive outlines, and base platforms.
+- [ ] Assign cyan, violet, and amber accent roles.
+- [ ] Add simple abstract motifs inside the portals without introducing final project content yet.
+- [ ] Name each building root for raycasting and accessibility metadata.
 
 ### Completion criteria
 
@@ -120,13 +137,13 @@ Recreate the reference’s layered sense of scale.
 
 ### Work
 
-- Add exponential or distance-based fog.
-- Add layered mist bands and haze planes.
-- Add a distant procedural skyline with varied tower silhouettes.
-- Add sparse stars and atmospheric particles.
-- Add segmented cyan and violet ring geometry behind the main building.
-- Add distant wave or mountain forms where they improve depth.
-- Use instancing for repeated background elements.
+- [x] Add exponential or distance-based fog.
+- [ ] Add layered mist bands and haze planes. *Mist bands exist as CSS layers; no 3D haze planes.*
+- [ ] Add a distant procedural skyline with varied tower silhouettes.
+- [x] Add sparse stars and atmospheric particles.
+- [x] Add segmented cyan and violet ring geometry behind the main building.
+- [ ] Add distant wave or mountain forms where they improve depth.
+- [ ] Use instancing for repeated background elements. *No repeated background elements yet.*
 
 ### Completion criteria
 
@@ -141,12 +158,12 @@ Tune the cinematic finish after the geometry and composition are stable.
 
 ### Work
 
-- Add selective emissive bloom.
-- Add tone mapping and restrained color grading.
-- Add subtle vignette and optional grain.
-- Tune colored local lights around portals, stairs, grid, and ring segments.
-- Preserve dark silhouettes while allowing emissive details to glow.
-- Keep expensive effects configurable by quality level.
+- [x] Add selective emissive bloom.
+- [ ] Add tone mapping and restrained color grading. *Tone mapping only.*
+- [ ] Add subtle vignette and optional grain. *Grain only, as a CSS overlay.*
+- [ ] Tune colored local lights around portals, stairs, grid, and ring segments. *Ongoing; portals wait on Phase 5.*
+- [x] Preserve dark silhouettes while allowing emissive details to glow.
+- [x] Keep expensive effects configurable by quality level.
 
 ### Completion criteria
 
@@ -161,14 +178,14 @@ Connect the world to the two presentation phases.
 
 ### Work
 
-- Implement the `start` phase with a low camera traveling toward the central building.
-- Keep the central destination fixed in world space.
-- Implement the `interaction` phase with the camera settled near the central building.
-- Reveal or activate the four project buildings through the transition.
-- Add smooth interpolation for camera position and target.
-- Add raycasting against building root groups.
-- Add pointer hover, touch selection, keyboard focus, Enter/Space activation, and Escape return.
-- Keep contextual UI deferred until the world interaction proves useful without it.
+- [x] Implement the `start` phase with a low camera traveling toward the central building. *Travel is conveyed by the floor grid streaming toward a fixed camera.*
+- [x] Keep the central destination fixed in world space.
+- [x] Implement the `interaction` phase with the camera settled near the central building.
+- [ ] Reveal or activate the four project buildings through the transition. *Waits on Phase 5.*
+- [x] Add smooth interpolation for camera position and target.
+- [ ] Add raycasting against building root groups.
+- [ ] Add pointer hover, touch selection, keyboard focus, Enter/Space activation, and Escape return. *Canvas focus, click/tap, Enter/Space, and Escape exist; no hover or per-building selection.*
+- [x] Keep contextual UI deferred until the world interaction proves useful without it.
 
 ### Completion criteria
 
@@ -183,12 +200,12 @@ Make the experience dependable across devices.
 
 ### Work
 
-- Add quality controls for pixel ratio, bloom, reflections, shadows, fog, particles, and skyline density.
-- Prefer frame-time measurements over device-category assumptions.
-- Reduce effects progressively rather than changing the composition.
-- Pause or reduce rendering when the page is hidden.
-- Handle WebGL context loss where practical.
-- Preserve accessible fallback text and phase metadata.
+- [ ] Add quality controls for pixel ratio, bloom, reflections, shadows, fog, particles, and skyline density. *Pixel ratio, bloom, and sparkles only.*
+- [ ] Prefer frame-time measurements over device-category assumptions. *Presets are chosen from pointer type and CPU core count.*
+- [ ] Reduce effects progressively rather than changing the composition. *Presets keep the composition but are fixed for the session.*
+- [x] Pause or reduce rendering when the page is hidden.
+- [ ] Handle WebGL context loss where practical.
+- [ ] Preserve accessible fallback text and phase metadata. *Phase metadata exists; no fallback text if WebGL is unavailable.*
 
 ### Completion criteria
 
@@ -203,33 +220,33 @@ Validate the complete world before introducing project-specific content.
 
 ### Viewports
 
-- wide landscape desktop
-- standard landscape laptop
-- narrow browser window
-- portrait phone
-- portrait tablet
-- orientation change while the page is active
+- [ ] wide landscape desktop
+- [ ] standard landscape laptop
+- [ ] narrow browser window
+- [ ] portrait phone
+- [ ] portrait tablet
+- [ ] orientation change while the page is active
 
 ### Behaviors
 
-- initial approach presentation
-- approach-to-interaction transition
-- Escape return transition
-- pointer and touch focus
-- keyboard focus and activation
-- selected project during resize
-- live browser resizing
-- reduced-effects quality mode
+- [ ] initial approach presentation
+- [ ] approach-to-interaction transition
+- [ ] Escape return transition
+- [ ] pointer and touch focus
+- [ ] keyboard focus and activation
+- [ ] selected project during resize
+- [ ] live browser resizing
+- [ ] reduced-effects quality mode
 
 ### Visual checks
 
-- central building remains the dominant focal point;
-- floor occupies enough of the frame to communicate scale;
-- horizon remains behind the central structure;
-- project buildings leave the frame naturally when the viewport narrows;
-- ring, skyline, and mist remain layered behind the buildings;
-- bloom and reflections remain controlled;
-- the scene stays original and does not reproduce branded or exact film assets.
+- [ ] central building remains the dominant focal point;
+- [ ] floor occupies enough of the frame to communicate scale;
+- [ ] horizon remains behind the central structure;
+- [ ] project buildings leave the frame naturally when the viewport narrows;
+- [ ] ring, skyline, and mist remain layered behind the buildings;
+- [ ] bloom and reflections remain controlled;
+- [ ] the scene stays original and does not reproduce branded or exact film assets.
 
 ## Deferred until the world is proven
 
