@@ -25,10 +25,9 @@ body {
   height: 100svh;
   min-height: 520px;
   overflow: hidden;
-  /* The amber horizon glow is mirrored in the floor shader's cssSky(); keep them in step. */
-  background:
-    radial-gradient(ellipse 26% 10% at 30% 48%, rgba(255, 146, 72, 0.3), transparent),
-    radial-gradient(ellipse at 50% 35%, #172d61 0, #091329 29%, #040711 72%);
+  /* Mirrored in the floor shader's cssSky(); keep them in step. Horizon haze and glow are
+     3D (src/atmosphere.js) so they stay on the horizon in every view. */
+  background: radial-gradient(ellipse at 50% 35%, #172d61 0, #091329 29%, #040711 72%);
   isolation: isolate;
 }
 
@@ -50,29 +49,6 @@ body {
   background-position: 20px 10px, 90px 70px;
   opacity: 0.5;
   mask-image: linear-gradient(#000 0%, transparent 68%);
-}
-
-.mist {
-  position: absolute;
-  z-index: 1;
-  left: -10%;
-  width: 120%;
-  height: 22%;
-  filter: blur(30px);
-  pointer-events: none;
-}
-
-.mist-one {
-  top: 39%;
-  background: linear-gradient(90deg, transparent, rgba(118, 190, 255, 0.15), rgba(139, 103, 255, 0.12), transparent);
-  transform: rotate(-3deg);
-}
-
-.mist-two {
-  top: 47%;
-  opacity: 0.55;
-  background: linear-gradient(90deg, transparent, rgba(82, 221, 255, 0.12), transparent);
-  transform: rotate(4deg);
 }
 
 #grid-canvas {

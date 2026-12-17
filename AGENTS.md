@@ -6,8 +6,8 @@ This is a personal homepage built as an explorable cinematic Three.js/WebGL worl
 
 ## Source of truth
 
-- `index.html` is the application shell: the `#world` container, CSS sky and mist layers, and the `#grid-canvas` mount point.
-- `styles.css` controls page-level layout, viewport behavior, the CSS sky, mist, film grain, and fallback atmosphere behind the transparent canvas.
+- `index.html` is the application shell: the `#world` container, the CSS star layer, and the `#grid-canvas` mount point.
+- `styles.css` controls page-level layout, viewport behavior, the CSS sky gradient and stars, film grain, and fallback atmosphere behind the transparent canvas. Horizon haze and glow are 3D (`src/atmosphere.js`); the floor shader's `cssSky()` mirrors the CSS sky gradient, so keep them in step.
 - `src/main.js` is the runtime entry point; it wires the modules below together and owns resize handling.
 - `reference.png` is a visual reference only; do not overwrite or modify it.
 
@@ -15,17 +15,22 @@ This is a personal homepage built as an explorable cinematic Three.js/WebGL worl
 
 | Module | Responsibility |
 | --- | --- |
-| `src/scene.js` | Assembles the world: fog, floor, central monolith, project buildings, scene lights, and the perspective camera. |
+| `src/scene.js` | Assembles the world: fog, floor, central monolith, project buildings, atmosphere, skyline, terrain, scene lights, and the perspective camera (which also renders the background layer). |
 | `src/architecture.js` | Shared architectural vocabulary: palette, material recipe, chamfered blocks, and emissive strips (merged for line drawings). |
 | `src/floor.js` | Tiled ceramic floor (`FloorSurface`): a MeshStandardMaterial extended with procedural tiles, wet patches, the emissive grid, and planar-reflection sampling; exports `FLOOR_SIZE` and `GRID_SPACING`. |
+| `src/atmosphere.js` | World-anchored horizon glow shell and layered haze shells around the monolith (premultiplied, static); exports the transparent draw order for background elements. |
+| `src/skyline.js` | Distant procedural skyline: seeded tower arc in one `InstancedMesh` with shader windows and edge lights; exports `BACKGROUND_LAYER` (main camera only, skipped by the floor reflection). |
+| `src/terrain.js` | Wireframe dot hills on both flanks between the haze and the skyline. |
+| `src/random.js` | Seeded PRNG shared by procedural layouts. |
 | `src/reflection.js` | Planar mirror pass for the floor: renders the scene from the mirrored camera into a half-float target before the main render. |
 | `src/central-monolith.js` | Procedural central building (slab, plinths, stairs, edge lights, facade brackets, local lights); exports `MONOLITH_BOUNDS` for camera framing. |
+| `src/portrait.js` | Vector portrait etched into the monolith facade between the amber brackets: decodes the pre-triangulated `src/assets/portrait.bin` into one emissive mesh that joins the monolith glow. Rebuild the `.bin` from the traced source `src/assets/portrait.svg` with `npm run bake:portrait` (`scripts/bake-portrait.mjs`). |
 | `src/project-buildings.js` | The four portal buildings (frame, header plate, cavity, motif, light strips, base platform, floor seam, accent light). Named `ProjectBuilding01`–`04` roots with project `userData` and a layer-1 raycast proxy. |
 | `src/halo-ring.js` | Shader-driven holographic ring around the monolith, its `HaloRingSpinner` group, and sparkles. |
 | `src/camera.js` | Constraint-based camera solver per phase and for a selected project building, damped position and slerped orientation, and resize reframing. |
 | `src/renderer.js` | WebGL renderer setup, color management, tone mapping, size and pixel ratio. |
 | `src/effects.js` | Postprocessing chain (MSAA composer, bloom, output, alpha restore) or a direct render when bloom is off. |
-| `src/quality.js` | Quality presets (`high`, `medium`, `low`) and their selection. |
+| `src/quality.js` | Quality presets (`high`, `medium`, `low`) and their selection, including atmosphere density (haze layers, skyline density and lights, terrain). |
 | `src/input.js` | Canvas input: tap/click/Enter to enter, tap to select a building, horizontal swipes and arrow keys to step, mouse hover, and Escape (clear selection, then leave). |
 | `src/runtime/phase.js` | Phase state, phase metadata, and the `gridworldphasechange` event. |
 | `src/runtime/selection.js` | Selected and hovered project building, raycast picking, live-region announcements, and the `gridworldselectionchange` event. |
@@ -35,6 +40,7 @@ This is a personal homepage built as an explorable cinematic Three.js/WebGL worl
 | `src/runtime/monolith-glow.js` | Fades the monolith's glow between phases. |
 | `src/runtime/project-rise.js` | Raises the project buildings out of the floor (staggered, reversible) when the project world is entered and sinks them on return; drives their glow (soft when idle, brighter on hover, full when selected) and floor seams. |
 | `src/runtime/ring-spin.js` | Project-world rotation of the halo ring. |
+| `src/runtime/skyline-glow.js` | Dims the skyline's windows and edge lights during the approach and brings them up in the project world. |
 
 ## Visual direction
 

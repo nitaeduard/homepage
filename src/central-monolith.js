@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js';
 import { createHaloRing } from './halo-ring.js';
+import { createPortrait } from './portrait.js';
 import { COLORS, box, material, polyline, strip } from './architecture.js';
 
 const MONOLITH_POSITION = new THREE.Vector3(0, 0, -12);
@@ -87,7 +88,7 @@ function createSlab(group, slabMaterial, cyan, violet) {
   return corners;
 }
 
-// Amber brackets frame a reserved, intentionally empty area for a future focal mark.
+// Amber brackets frame the facade's focal mark: the etched portrait.
 function addFacadeBrackets(group, amber) {
   const z = SLAB_FRONT_Z + 0.06;
   const bracket = (y, direction) => polyline([
@@ -158,6 +159,7 @@ export function createCentralMonolith({ sparkles = true } = {}) {
   addStairs(monolith, shellEdge, stairAmber);
   createSlab(monolith, slab, cyan, violet);
   addFacadeBrackets(monolith, amber);
+  monolith.add(createPortrait({ center: new THREE.Vector2(0, 11.2), height: 4.6, z: SLAB_FRONT_Z + 0.03 }));
   monolith.add(createHaloRing({ sparkles, monolithPosition: MONOLITH_POSITION }));
 
   // Local light washes each edge facet and the stairs without flattening the night contrast.

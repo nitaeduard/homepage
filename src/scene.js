@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { createFloor } from './floor.js';
 import { createCentralMonolith } from './central-monolith.js';
 import { createProjectBuildings } from './project-buildings.js';
+import { createAtmosphere } from './atmosphere.js';
+import { BACKGROUND_LAYER, createSkyline } from './skyline.js';
+import { createTerrain } from './terrain.js';
 
 export function createWorld({ quality } = {}) {
   const scene = new THREE.Scene();
@@ -16,6 +19,17 @@ export function createWorld({ quality } = {}) {
     density: quality?.motifDensity ?? 1,
   });
   scene.add(projects);
+  const atmosphere = createAtmosphere({ hazeLayers: quality?.atmosphere?.hazeLayers });
+  scene.add(atmosphere);
+  const skyline = createSkyline({
+    density: quality?.atmosphere?.skylineDensity ?? 1,
+    lights: quality?.atmosphere?.skylineLights ?? true,
+  });
+  scene.add(skyline);
+  if (quality?.atmosphere?.terrain ?? true) {
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, quality?.maxPixelRatio ?? 2);
+    scene.add(createTerrain({ pixelRatio }));
+  }
 
   const hemisphere = new THREE.HemisphereLight(0x8db8e8, 0x03050d, 1.65);
   scene.add(hemisphere);
@@ -37,6 +51,7 @@ export function createWorld({ quality } = {}) {
   scene.add(violetFill);
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+  camera.layers.enable(BACKGROUND_LAYER);
 
-  return { scene, camera, floor, monolith, projects };
+  return { scene, camera, floor, monolith, projects, atmosphere, skyline };
 }

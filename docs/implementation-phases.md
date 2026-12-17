@@ -21,7 +21,7 @@ Each phase's work items are checkboxes: `[x]` is in place, `[ ]` is open, and an
 | [3 — Reflective floor and horizon](#phase-3--reflective-floor-and-horizon) | 6 / 7 |
 | [4 — Central monolith](#phase-4--central-monolith) | 6 / 7 |
 | [5 — Project buildings](#phase-5--project-buildings) | 7 / 7 |
-| [6 — Atmosphere and background depth](#phase-6--atmosphere-and-background-depth) | 3 / 7 |
+| [6 — Atmosphere and background depth](#phase-6--atmosphere-and-background-depth) | 7 / 7 |
 | [7 — Lighting and postprocessing](#phase-7--lighting-and-postprocessing) | 3 / 6 |
 | [8 — Phase transitions and interaction](#phase-8--phase-transitions-and-interaction) | 9 / 9 |
 | [9 — Adaptive quality and resilience](#phase-9--adaptive-quality-and-resilience) | 1 / 6 |
@@ -78,8 +78,8 @@ Create the foreground surface and lighting foundation.
 - [x] Add a large dark blue-black metallic floor plane. *Glazed dark ceramic tiles, one per grid cell, with a planar reflection (streak-blurred, Fresnel-weighted) on `high` and `medium`.*
 - [x] Add real grid geometry extending beyond the camera frustum. *Drawn in the floor shader as anti-aliased seams between tiles.*
 - [x] Add restrained cyan grid emission with depth-aware fading. *Lines, a soft halo, and brighter intersection nodes fade with distance; the grid glows softly in the approach and brightens in the project world.*
-- [x] Add subtle violet and amber light accents. *The floor reflects the CSS sky (its amber horizon glow and violet mist) in both phases; the monolith and buildings add their light in the project world.*
-- [x] Add broad soft horizon illumination. *The floor shader mirrors the stylesheet's sky gradients, so the horizon glow reflects where the mirror pass sees only empty sky.*
+- [x] Add subtle violet and amber light accents. *The floor reflects the 3D horizon glow (amber left of the monolith) and the cyan-violet haze in both phases on `high` and `medium`; the monolith and buildings add their light in the project world.*
+- [x] Add broad soft horizon illumination. *A world-anchored horizon glow shell (Phase 6); the floor shader also mirrors the stylesheet's sky gradient where the mirror pass sees only empty sky.*
 - [x] Add physically based roughness and normal variation for a wet metallic response. *Per-tile tone, roughness, and tilt, darker joints, and low-frequency wet patches.*
 - [ ] Establish low-intensity environment, directional, and local lighting. *Hemisphere, directional fill, and local lights exist; no environment map.*
 
@@ -138,13 +138,13 @@ Recreate the reference’s layered sense of scale.
 
 ### Work
 
-- [x] Add exponential or distance-based fog.
-- [ ] Add layered mist bands and haze planes. *Mist bands exist as CSS layers; no 3D haze planes.*
-- [ ] Add a distant procedural skyline with varied tower silhouettes.
+- [x] Add exponential or distance-based fog. *Scene fog for the near world; the skyline and terrain are unfogged and fade by their own aerial perspective, since fog would turn them into opaque fog-coloured slabs over the CSS sky.*
+- [x] Add layered mist bands and haze planes. *World-anchored haze shells (open cylinders around the monolith, dense at the floor and thinning upward) replace the screen-pinned CSS mist, so the haze stays on the horizon in every phase, focus view, and aspect. The outermost shell hides the floor's far edge; inner shells are open toward the camera so it never passes through one.*
+- [x] Add a distant procedural skyline with varied tower silhouettes. *Seeded towers on an arc 238–330 from the monolith, wide enough for 21:9 and the side focus views; low and sparse behind the monolith, tallest off its shoulders, with setback crowns, spires, sparse windows, and edge lights. Every tower stays below the monolith's apparent height in the approach, and its lights stay dim there (runtime/skyline-glow.js) until the project world. Kept out of the floor reflection.*
 - [x] Add sparse stars and atmospheric particles.
 - [x] Add segmented cyan and violet ring geometry behind the main building.
-- [ ] Add distant wave or mountain forms where they improve depth.
-- [ ] Use instancing for repeated background elements. *No repeated background elements yet.*
+- [x] Add distant wave or mountain forms where they improve depth. *Wireframe dot hills on both flanks between the outer haze shell and the skyline, dimmer than the portal motifs.*
+- [x] Use instancing for repeated background elements. *The whole skyline is one InstancedMesh draw; the terrain is one point and one line draw.*
 
 ### Completion criteria
 
@@ -202,7 +202,7 @@ Make the experience dependable across devices.
 
 ### Work
 
-- [ ] Add quality controls for pixel ratio, bloom, reflections, shadows, fog, particles, and skyline density. *Pixel ratio, bloom, sparkles, floor reflection, project lights, and motif density only.*
+- [ ] Add quality controls for pixel ratio, bloom, reflections, shadows, fog, particles, and skyline density. *Pixel ratio, bloom, sparkles, floor reflection, project lights, motif density, haze layers, skyline density and lights, and terrain; no shadows or fog control.*
 - [ ] Prefer frame-time measurements over device-category assumptions. *Presets are chosen from pointer type and CPU core count.*
 - [ ] Reduce effects progressively rather than changing the composition. *Presets keep the composition but are fixed for the session.*
 - [x] Pause or reduce rendering when the page is hidden.
