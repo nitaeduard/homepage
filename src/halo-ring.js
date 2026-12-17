@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { seededRandom } from './random.js';
 
 // Holographic ring around the central slab. It is pure light: bands drawn by a shader, with
 // gaps that are missing hologram rather than physical joints. Each band is an upright wall
@@ -144,18 +145,6 @@ function hologramMaterial(layer, centerWorld) {
     blendSrcAlpha: THREE.OneFactor,
     blendDstAlpha: THREE.OneFactor,
   });
-}
-
-// Deterministic PRNG so the sparkle layout is stable between reloads.
-function seededRandom(seed) {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 // Static motes scattered around the ring plane (not spinning, so colours stay on their side).

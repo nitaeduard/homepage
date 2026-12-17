@@ -76,28 +76,13 @@ const fragmentPars = /* glsl */ `
 
   vec3 srgbToLinear(vec3 c) { return pow(c, vec3(2.2)); }
 
-  float band(float y, float top, float height) {
-    // A blurred box (the mist layers are blurred 30px), as a soft vertical band.
-    return smoothstep(top - 0.05, top + 0.06, y) * (1.0 - smoothstep(top + height - 0.06, top + height + 0.05, y));
-  }
-
-  // Mirrors the stylesheet's sky (.grid-world background and the two .mist layers) at a
-  // CSS-space uv (y down), in linear colour.
+  // Mirrors the stylesheet's sky gradient (.grid-world background) at a CSS-space uv (y down),
+  // in linear colour. The horizon haze and glow are scene geometry and reach the floor
+  // through the planar reflection instead.
   vec3 cssSky(vec2 uv) {
     float d = length((uv - vec2(0.5, 0.35)) / vec2(0.72, 0.92));
     vec3 base = mix(vec3(0.090, 0.176, 0.380), vec3(0.035, 0.075, 0.161), smoothstep(0.0, 0.29, d));
     base = mix(base, vec3(0.016, 0.027, 0.067), smoothstep(0.29, 0.72, d));
-
-    // Amber horizon glow (see .grid-world in styles.css).
-    float amber = exp(-pow(length((uv - vec2(0.3, 0.48)) / vec2(0.26, 0.1)), 2.0) * 1.6);
-    base = mix(base, vec3(1.0, 0.573, 0.282), amber * 0.3);
-
-    float x = uv.x * 1.2 - 0.1;
-    vec3 mistOneColor = mix(vec3(0.463, 0.745, 1.0), vec3(0.545, 0.404, 1.0), smoothstep(0.33, 0.66, x));
-    float mistOne = band(uv.y, 0.39, 0.22) * smoothstep(0.0, 0.33, x) * (1.0 - smoothstep(0.66, 1.0, x));
-    base = mix(base, mistOneColor, mistOne * 0.2);
-    float mistTwo = band(uv.y, 0.47, 0.22) * smoothstep(0.0, 0.5, x) * (1.0 - smoothstep(0.5, 1.0, x));
-    base = mix(base, vec3(0.322, 0.867, 1.0), mistTwo * 0.12 * 0.55);
     return srgbToLinear(base);
   }
 

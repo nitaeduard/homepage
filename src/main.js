@@ -8,6 +8,7 @@ import { createCameraController } from './camera.js';
 import { createApproachWalk } from './runtime/approach-walk.js';
 import { createMonolithGlow } from './runtime/monolith-glow.js';
 import { createRingSpin } from './runtime/ring-spin.js';
+import { createSkylineGlow } from './runtime/skyline-glow.js';
 import { createProjectRise } from './runtime/project-rise.js';
 import { createProjectSelection } from './runtime/selection.js';
 import { createEffects } from './effects.js';
@@ -22,7 +23,7 @@ if (!canvas || !worldElement) {
 }
 
 const quality = resolveQuality();
-const { scene, camera, floor, monolith, projects } = createWorld({ quality });
+const { scene, camera, floor, monolith, projects, skyline } = createWorld({ quality });
 const renderer = createRenderer(canvas, quality);
 const effects = createEffects({ renderer, scene, camera, quality });
 const reflection = quality.reflection?.enabled
@@ -34,6 +35,7 @@ const cameraController = createCameraController(camera);
 const approachWalk = createApproachWalk({ floor, phase: phase.phase });
 const monolithGlow = createMonolithGlow({ monolith, phase: phase.phase });
 const ringSpin = createRingSpin({ monolith, phase: phase.phase });
+const skylineGlow = createSkylineGlow({ skyline, phase: phase.phase });
 // Compile every material while the project buildings are still visible, so their first
 // rise does not stall on shader compilation. The rise then hides them for the approach.
 renderer.compile(scene, camera);
@@ -47,6 +49,7 @@ const loop = createRenderLoop({
     approachWalk.update(deltaSeconds);
     monolithGlow.update(deltaSeconds);
     ringSpin.update(deltaSeconds);
+    skylineGlow.update(deltaSeconds);
     projectRise.update(deltaSeconds);
     cameraController.update(deltaSeconds);
   },
@@ -95,6 +98,7 @@ canvas.addEventListener('gridworldphasechange', (event) => {
   approachWalk.setPhase(event.detail.phase);
   monolithGlow.setPhase(event.detail.phase);
   ringSpin.setPhase(event.detail.phase);
+  skylineGlow.setPhase(event.detail.phase);
   projectRise.setPhase(event.detail.phase);
   if (event.detail.phase !== 'interaction') {
     selection.clear({ silent: true });
